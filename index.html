@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебный проект</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #f7f7f7; }
+  [hidden] { display: none !important; }
+  header, footer { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; padding: 0 10%; background: #fff; }
+  header { min-height: 100px; box-shadow: 0 2px 6px #0002; }
+  header img, footer img, .top img { height: 30px; }
+
+  /* вход */
+  .box { width: 528px; max-width: 92%; margin: 38px auto; padding: 50px; background: #fff; border: 1px solid #e5e5e5; border-radius: 40px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top a, .orange { color: #ff4b0f; font-weight: bold; text-decoration: none; }
+  .box h1 { margin: 80px 0 24px; text-align: center; font-size: 36px; color: #120e5c; }
+  .tabs { display: flex; padding: 5px; margin-bottom: 40px; background: #eee; border-radius: 18px; }
+  .tabs button { flex: 1; padding: 11px 0; font-size: 20px; color: #777; background: none; border: 0; border-radius: 14px; cursor: pointer; }
+  .tabs .active { background: #fff; color: #000; }
+  .field { position: relative; margin-bottom: 30px; }
+  .field input { width: 100%; padding: 18px 60px 18px 30px; font-size: 20px; border: 1px solid #ddd; border-radius: 16px; }
+  .eye { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); padding: 0; background: none; border: 0; cursor: pointer; }
+  .eye.open .slash { display: none; }
+  .qr { text-align: center; color: #666; }
+  #submit { display: block; margin-left: auto; padding: 16px 20px; font-size: 20px; font-weight: bold; color: #fff; background: #ff4b0f; border: 0; border-radius: 16px; cursor: pointer; }
+  #submit:disabled { background: #f99a82; cursor: not-allowed; }
+
+  /* магазин */
+  nav { display: flex; gap: 34px; color: #999; font-weight: bold; }
+  main { width: 92%; max-width: 770px; margin: 0 auto; padding: 36px 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 60px; }
+  .bar h1 { margin: 0; color: #120e5c; font-size: 26px; }
+  #search { padding: 12px; width: 240px; color: #fff; background: #000; border: 0; border-radius: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 20px 16px; }
+  .card { height: 180px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; font-size: 11px; background: #fff; border-radius: 16px; box-shadow: 0 2px 8px #0002; }
+  .card i { font-size: 56px; font-style: normal; }
+  .card.off { opacity: .45; }
+  footer { min-height: 40px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<section id="loginPage">
+  <header><img src="logo.png" alt="Логотип"><b>◎ O’zб</b></header>
+  <div class="box">
+    <div class="top"><img src="logo.png" alt="Логотип"><a href="#">Offerta imzolash ↗</a></div>
+    <h1>Spacega xush kelibsiz</h1>
+    <div class="tabs">
+      <button type="button" class="active">O’quvchiman</button>
+      <button type="button">Ota-onaman</button>
+    </div>
+    <div class="field"><input placeholder="Modme Id or Phone number"></div>
+    <div class="field">
+      <input type="password" id="password" placeholder="Password">
+      <button type="button" class="eye" id="eye" aria-label="Показать пароль">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
+          <circle cx="12" cy="12" r="3"/>
+          <line class="slash" x1="3" y1="3" x2="21" y2="21"/>
+        </svg>
+      </button>
+    </div>
+    <p class="qr">QR code orqali kirish</p>
+    <button type="button" id="submit" disabled>Подтвердить</button>
+  </div>
+</section>
+
+<section id="shopPage" hidden>
+  <header>
+    <img src="logo.png" alt="Логотип">
+    <nav><span>Home</span><span>Learning</span><span class="orange">Shop</span></nav>
+    <span class="orange">+ Post yaratish</span>
+  </header>
+  <main>
+    <div class="bar">
+      <h1>🛒 Magazin</h1>
+      <input id="search" placeholder="search....">
+      <span class="orange">🕒 Haridlar tarixi</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <footer><span>MARS IT School 2022</span><img src="logo.png" alt="Логотип"><u>Политика конфидециальности</u></footer>
+</section>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const tabs = document.querySelectorAll('.tabs button');
+  tabs.forEach(tab => tab.onclick = () =>
+    tabs.forEach(t => t.classList.toggle('active', t === tab)));
+
+  $('eye').onclick = () => {
+    const hidden = $('password').type === 'password';
+    $('password').type = hidden ? 'text' : 'password';
+    $('eye').classList.toggle('open', hidden);
+  };
+
+  $('password').oninput = () => $('submit').disabled = $('password').value.length < 3;
+
+  $('submit').onclick = () => {
+    $('password').value = '';
+    $('loginPage').hidden = true;
+    $('shopPage').hidden = false;
+  };
+
+  const items = [
+    ['🖱️','Mars rug',100,24], ['⌨️','Keyboard sticker',49,11], ['⌚','Smart watch',899,4], ['⌨️','Wireless keyboard',350,0],
+    ['🖱️','Mouse',359,24], ['🎧','AirPods',499,11], ['🔋','Powerbank',899,5], ['💾','USB flash drive',299,21],
+    ['📱','Smartphone',3699,2], ['🎮','Playstation 5',7449,null], ['🔊','Yandex Station',1999,4], ['💻','Planshet Samsung',4999,24]
+  ];
+
+  function show(text) {
+    $('grid').innerHTML = items
+      .filter(item => item[1].toLowerCase().includes(text.toLowerCase()))
+      .map(([icon, name, price, count]) => `
+        <div class="card ${count === 0 ? 'off' : ''}">
+          <i>${icon}</i><b>${name}</b><span>🪙 ${price} Coins</span>
+          <small>${count === null ? 'Ushbu tovarga oldindan buyurtma berish mumkin' : count + ' dona mavjud'}</small>
+        </div>`)
+      .join('');
+  }
+
+  $('search').oninput = () => show($('search').value);
+  show('');
+</script>
+</body>
+</html>
